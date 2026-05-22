@@ -5,6 +5,19 @@ Warehouse and inventory ERP — Django web application (templates + HTMX).
 - **Repository:** [github.com/petefarmer/SLURP2](https://github.com/petefarmer/SLURP2)
 - **Upstream lineage:** Forked from [benmo-cyber/SLURP-ERP](https://github.com/benmo-cyber/SLURP-ERP); React frontend removed in favor of `backend_django/erp_core/web/`.
 
+### Clone and remotes
+
+```bash
+git clone https://github.com/petefarmer/SLURP2.git
+cd SLURP2
+```
+
+Default branch: `main`. Legacy upstream (read-only reference):
+
+```bash
+git remote add upstream https://github.com/benmo-cyber/SLURP-ERP.git
+```
+
 ## System Information
 
 - **System Name**: SLURP2
