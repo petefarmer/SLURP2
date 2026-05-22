@@ -16,9 +16,10 @@ Host slurp2-aws
     IdentitiesOnly yes
 
     # Keep long-running Remote-SSH sessions stable
-    ServerAliveInterval 60
-    ServerAliveCountMax 3
+    ServerAliveInterval 30
+    ServerAliveCountMax 10
     TCPKeepAlive yes
+    IPQoS none
 
     # First connect: accept new host keys; change to "yes" if you prefer strict pinning
     StrictHostKeyChecking accept-new

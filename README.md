@@ -1,5 +1,7 @@
 # SLURP2
 
+**Ops journal:** searchable session notes and AWS/SLURP2 test setup → [`CHAT_JOURNAL.md`](CHAT_JOURNAL.md). Command shortcuts → [`commands.json`](commands.json) / [`COMMANDS.md`](COMMANDS.md).
+
 Warehouse and inventory ERP — Django web application (templates + HTMX).
 
 - **Repository:** [github.com/petefarmer/SLURP2](https://github.com/petefarmer/SLURP2)

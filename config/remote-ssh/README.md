@@ -103,6 +103,7 @@ cd ~/src/SLURP-ERP/backend_django
 source venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py collectstatic --noinput
 sudo systemctl restart gunicorn-slurp-erp
 sudo systemctl reload nginx
 ```
@@ -119,9 +120,11 @@ Templates in this folder: `gunicorn-slurp2-test.service`, `slurp2-test.nginx`.
 | `/etc/nginx/sites-enabled/slurp2-test` | Public test URL on port **18080** |
 
 ```bash
+cd ~/src/SLURP2/backend_django && source venv/bin/activate
+python manage.py collectstatic --noinput   # required once and after static/CSS changes
 sudo systemctl restart gunicorn-slurp2-test
 sudo systemctl reload nginx
-curl -I http://127.0.0.1:18080/
+curl -I http://127.0.0.1:18080/static/erp_core/css/slurp.css
 ```
 
 Set `CSRF_TRUSTED_ORIGINS` and `SITE_URL` on the gunicorn unit (see `gunicorn-slurp2-test.service`) so login/forms work when browsing by public IP:port. After changing `settings.py`, pull on the server and restart gunicorn.

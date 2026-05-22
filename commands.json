@@ -1,0 +1,8 @@
+[
+  {
+    "id": "connect-aws-slurp2",
+    "command": "ssh -F config/remote-ssh/slurp2-aws.conf -o ServerAliveInterval=30 -o IPQoS=none slurp2-aws",
+    "description": "Connect: open a terminal session to the AWS SLURP2 server via SSH.",
+    "long_description": "Connect: Open a Cursor terminal (or system terminal) and attach an interactive shell to the AWS SLURP2 EC2 host. Use the SSH host alias and settings from config/remote-ssh/slurp2-aws.conf (copy from config/remote-ssh/slurp2-aws.conf.example if you do not have the local file yet; slurp2-aws.conf is gitignored). Run from the repository root. On macOS or Linux, use Terminal or the Cursor integrated terminal with the command shown in this entry. On Windows, use PowerShell from the repo root with the same flags. Alternative in Cursor: Command Palette → Remote-SSH: Connect to Host… → slurp2-aws (after setting remote.SSH.configFile to the absolute path of slurp2-aws.conf in Cursor settings). After connect, the app code is at /home/ubuntu/src/SLURP2 and the test site is http://<public-ip>:18080/ (HTTP, not HTTPS)."
+  }
+]
