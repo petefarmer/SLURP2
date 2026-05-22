@@ -124,7 +124,9 @@ sudo systemctl reload nginx
 curl -I http://127.0.0.1:18080/
 ```
 
-Browse `http://<ec2-public-ip>:18080/` after opening **TCP 18080** in the security group, or tunnel: `ssh -L 18080:127.0.0.1:18080 slurp2-aws`.
+Set `CSRF_TRUSTED_ORIGINS` and `SITE_URL` on the gunicorn unit (see `gunicorn-slurp2-test.service`) so login/forms work when browsing by public IP:port. After changing `settings.py`, pull on the server and restart gunicorn.
+
+Browse **`http://`**`<ec2-public-ip>:18080/` (plain HTTP — there is no TLS on 18080). Open **TCP 18080** on the instance’s security group (`launch-wizard-3` / `sg-0d2772bb4943a689a` for the current host), or tunnel: `ssh -L 18080:127.0.0.1:18080 slurp2-aws`.
 
 Production (**xmllab.ch**, **wildwoodingredients.com**, **gunicorn-slurp-erp**) is unchanged.
 

@@ -16,6 +16,17 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
+# Django 4+ CSRF: include scheme + host + port for non-default ports (e.g. SLURP2 test :18080).
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
+CSRF_TRUSTED_ORIGINS.extend(
+    origin.strip()
+    for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+)
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',

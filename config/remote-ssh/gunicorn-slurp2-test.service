@@ -7,6 +7,8 @@ User=ubuntu
 Group=www-data
 WorkingDirectory=/home/ubuntu/src/SLURP2/backend_django
 Environment="PATH=/home/ubuntu/src/SLURP2/backend_django/venv/bin"
+Environment="SITE_URL=http://3.126.203.188:18080"
+Environment="CSRF_TRUSTED_ORIGINS=http://3.126.203.188:18080,http://127.0.0.1:18080,http://localhost:18080"
 ExecStart=/home/ubuntu/src/SLURP2/backend_django/venv/bin/gunicorn \
     --workers 2 \
     --bind unix:/home/ubuntu/src/SLURP2/run/gunicorn-slurp2-test.sock \
