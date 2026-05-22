@@ -1,0 +1,9 @@
+{
+  "remote.SSH.configFile": "/Users/p/src/SLURP-ERP/config/remote-ssh/slurp2-aws.conf",
+  "remote.SSH.remotePlatform": {
+    "slurp2-aws": "linux",
+    "slurp2-aws-tunnel": "linux"
+  },
+  "remote.SSH.showLoginTerminal": true,
+  "remote.SSH.useLocalServer": false
+}

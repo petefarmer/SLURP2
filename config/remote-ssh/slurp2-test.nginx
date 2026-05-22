@@ -1,0 +1,33 @@
+# SLURP2 test — http://<server-ip>:18080/
+# Install: sudo cp .../slurp2-test.nginx /etc/nginx/sites-available/slurp2-test
+#          sudo ln -sf /etc/nginx/sites-available/slurp2-test /etc/nginx/sites-enabled/
+
+upstream slurp2_test {
+    server unix:/home/ubuntu/src/SLURP2/run/gunicorn-slurp2-test.sock;
+}
+
+server {
+    listen 18080;
+    listen [::]:18080;
+    server_name _;
+
+    client_max_body_size 100M;
+
+    location /static/ {
+        alias /home/ubuntu/src/SLURP2/backend_django/staticfiles/;
+        expires 30d;
+    }
+
+    location /media/ {
+        alias /home/ubuntu/src/SLURP2/backend_django/media/;
+    }
+
+    location / {
+        proxy_pass http://slurp2_test;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+    }
+}

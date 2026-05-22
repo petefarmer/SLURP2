@@ -1,0 +1,22 @@
+[Unit]
+Description=Gunicorn — SLURP2 test instance
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/home/ubuntu/src/SLURP2/backend_django
+Environment="PATH=/home/ubuntu/src/SLURP2/backend_django/venv/bin"
+ExecStart=/home/ubuntu/src/SLURP2/backend_django/venv/bin/gunicorn \
+    --workers 2 \
+    --bind unix:/home/ubuntu/src/SLURP2/run/gunicorn-slurp2-test.sock \
+    --timeout 120 \
+    --umask 0002 \
+    --access-logfile /home/ubuntu/src/SLURP2/logs/gunicorn-access.log \
+    --error-logfile /home/ubuntu/src/SLURP2/logs/gunicorn-error.log \
+    wwi_erp.wsgi:application
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

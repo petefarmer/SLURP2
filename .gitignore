@@ -22,6 +22,9 @@ build/
 # IDE
 .vscode/
 .idea/
+
+# Local Remote-SSH config (copy from config/remote-ssh/slurp2-aws.conf.example)
+config/remote-ssh/slurp2-aws.conf
 *.swp
 *.swo
 *~

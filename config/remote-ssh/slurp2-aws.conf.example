@@ -1,0 +1,52 @@
+# SLURP2 on AWS — SSH config for VS Code / Cursor Remote-SSH
+#
+# Setup:
+#   1. cp config/remote-ssh/slurp2-aws.conf.example config/remote-ssh/slurp2-aws.conf
+#   2. Edit slurp2-aws.conf (HostName, User, IdentityFile, RemotePath comments)
+#   3. In Cursor: Settings → search "remote.SSH.configFile"
+#      → set to the absolute path of slurp2-aws.conf (see config/remote-ssh/README.md)
+#   4. Command Palette → "Remote-SSH: Connect to Host…" → slurp2-aws
+#   5. Open Folder → choose RemotePath below (e.g. /home/ubuntu/SLURP2)
+
+# --- Primary: edit app on the server -----------------------------------------
+Host slurp2-aws
+    HostName YOUR_EC2_PUBLIC_DNS_OR_IP
+    User ubuntu
+    IdentityFile ~/.ssh/YOUR_SLURP2_KEY.pem
+    IdentitiesOnly yes
+
+    # Keep long-running Remote-SSH sessions stable
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    TCPKeepAlive yes
+
+    # First connect: accept new host keys; change to "yes" if you prefer strict pinning
+    StrictHostKeyChecking accept-new
+
+    # After connect, Remote-SSH → Open Folder → use this path on the server:
+    #   /home/ubuntu/src/SLURP2
+    # (Adjust if deploy uses SLURP-ERP, /var/www/slurp2, etc.)
+
+# --- Optional: forward production HTTP to localhost (debug behind nginx) -----
+Host slurp2-aws-tunnel
+    HostName YOUR_EC2_PUBLIC_DNS_OR_IP
+    User ubuntu
+    IdentityFile ~/.ssh/YOUR_SLURP2_KEY.pem
+    IdentitiesOnly yes
+    ServerAliveInterval 60
+
+    # nginx → Gunicorn (gunicorn-slurp-erp) on the instance; pick the port you use
+    LocalForward 8080 127.0.0.1:80
+    LocalForward 8443 127.0.0.1:443
+
+# --- Optional: jump host (uncomment and fill if the instance is private) -------
+# Host slurp2-aws
+#     HostName 10.0.1.50
+#     User ubuntu
+#     IdentityFile ~/.ssh/YOUR_SLURP2_KEY.pem
+#     ProxyJump bastion-aws
+#
+# Host bastion-aws
+#     HostName bastion.example.com
+#     User ec2-user
+#     IdentityFile ~/.ssh/bastion.pem
