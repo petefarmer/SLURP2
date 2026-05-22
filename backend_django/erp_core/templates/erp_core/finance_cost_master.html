@@ -1,0 +1,21 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Cost master — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Cost master list</h2>
+    {% table_toolbar 'finance-cost-master' %}
+  </div>
+  <form id="cm-filters" class="htmx-toolbar">
+    <label for="cm-search">Search</label>
+    <input type="search" id="cm-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-cost-master-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#cm-table-container" hx-swap="innerHTML" hx-include="#cm-filters" hx-indicator="#cm-spinner" autocomplete="off">
+    <span id="cm-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="cm-table-container" hx-get="{% url 'web:finance-cost-master-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

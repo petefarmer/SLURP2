@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SLURP{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'erp_core/css/slurp.css' %}">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="slurp-app">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-brand">
+        <a href="{% url 'web:dashboard' %}" class="brand-link"><h1>SLURP</h1></a>
+        {% block header_subtitle %}{% endblock %}
+      </div>
+      {% if user.is_authenticated %}
+      <nav class="main-nav" aria-label="Main">
+        <a href="{% url 'web:inventory-items' %}" class="nav-link{% if nav_section == 'inventory' %} active{% endif %}">Inventory</a>
+        <a href="{% url 'web:finance-dashboard' %}" class="nav-link{% if nav_section == 'finance' %} active{% endif %}">Finance</a>
+        <a href="{% url 'web:production-batches' %}" class="nav-link{% if nav_section == 'production' %} active{% endif %}">Production</a>
+        <a href="{% url 'web:quality-vendors' %}" class="nav-link{% if nav_section == 'quality' %} active{% endif %}">Quality</a>
+        <a href="{% url 'web:sales-orders' %}" class="nav-link{% if nav_section == 'sales' %} active{% endif %}">Sales</a>
+      </nav>
+      <div class="header-user">
+        {% if user.is_staff %}
+        <form method="post" action="{% url 'web:import-sample-xml' %}" class="header-import-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-header" title="Import XML from data/private_sample_data/">Import sample</button>
+        </form>
+        {% endif %}
+        <span class="header-username">{{ user.username }}</span>
+        <span class="header-role">{{ erp_role_display|default:erp_role }}</span>
+        <form method="post" action="{% url 'web:logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-header">Log out</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="app-body{% if not show_sidebar %} app-body-no-sidebar{% endif %}">
+    {% include 'erp_core/partials/app_sidebar.html' %}
+    <main class="app-main">
+      <div id="flash-messages">
+        {% include 'erp_core/partials/messages.html' %}
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ lot.lot_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <p class="breadcrumb"><a href="{% url 'web:inventory-lots' %}">Lots</a> / {{ lot.lot_number|default:lot.pk }}</p>
+  <div class="page-heading-row">
+    <h2>Lot {{ lot.lot_number|default:"(no number)" }}</h2>
+    <span class="status-badge status-{{ lot.status }}">{{ lot.get_status_display }}</span>
+  </div>
+  <div class="so-action-bar">
+    {% if qty_breakdown.quantity_available_for_use > 0 %}
+    <a href="{% url 'web:lot-put-on-hold' lot.pk %}" class="btn btn-secondary">Put on hold</a>
+    {% endif %}
+    {% if qty_breakdown.quantity_on_hold > 0 %}
+    <a href="{% url 'web:lot-release-from-hold' lot.pk %}" class="btn btn-primary">Release from hold</a>
+    {% endif %}
+  </div>
+  <dl class="detail-grid">
+    <div><dt>Item</dt><dd>{{ lot.item.sku }} — {{ lot.item.name }}</dd></div>
+    <div><dt>Vendor</dt><dd>{{ lot.item.vendor|default:"—" }}</dd></div>
+    <div><dt>Vendor lot #</dt><dd>{{ lot.vendor_lot_number|default:"—" }}</dd></div>
+    <div><dt>PO</dt><dd>{{ lot.po_number|default:"—" }}</dd></div>
+    <div><dt>Received</dt><dd>{{ lot.received_date|date:"Y-m-d H:i" }}</dd></div>
+    <div><dt>Quantity received</dt><dd>{{ lot.quantity }}</dd></div>
+    <div><dt>Remaining</dt><dd>{{ lot.quantity_remaining }}</dd></div>
+    <div><dt>Available for use</dt><dd>{{ qty_breakdown.quantity_available_for_use }}</dd></div>
+    <div><dt>On hold</dt><dd>{{ qty_breakdown.quantity_on_hold }}</dd></div>
+    {% if lot.expiration_date %}<div><dt>Expires</dt><dd>{{ lot.expiration_date|date:"Y-m-d" }}</dd></div>{% endif %}
+  </dl>
+</section>
+{% endblock %}

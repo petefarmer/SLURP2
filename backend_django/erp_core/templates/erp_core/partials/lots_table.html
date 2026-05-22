@@ -1,0 +1,36 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'lot_number' 'Lot #' %}
+        {% sortable_th 'vendor_lot' 'Vendor lot' %}
+        {% sortable_th 'sku' 'SKU' %}
+        {% sortable_th 'item' 'Item' %}
+        {% sortable_th 'vendor' 'Vendor' %}
+        {% sortable_th 'remaining' 'Remaining' %}
+        {% sortable_th 'received' 'Received' %}
+        {% sortable_th 'status' 'Status' %}
+        {% sortable_th 'po' 'PO' %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for lot in page.object_list %}
+      <tr>
+        <td><a href="{% url 'web:lot-detail' lot.pk %}">{{ lot.lot_number|default:"—" }}</a></td>
+        <td>{{ lot.vendor_lot_number|default:"—" }}</td>
+        <td>{{ lot.item.sku }}</td>
+        <td>{{ lot.item.name }}</td>
+        <td>{{ lot.item.vendor|default:"—" }}</td>
+        <td class="num-col">{{ lot.quantity_remaining }}</td>
+        <td class="num-col">{{ lot.quantity }}</td>
+        <td><span class="status-badge status-{{ lot.status }}">{{ lot.get_status_display }}</span></td>
+        <td>{{ lot.po_number|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9" class="empty-row">No lots match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="lots-table-container" table_url_name="web:inventory-lots-table" filters_form_id="lots-filters" %}
+</div>

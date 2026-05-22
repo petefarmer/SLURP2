@@ -1,0 +1,28 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Inventory table — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Inventory table</h2>
+  <form class="htmx-toolbar" method="get">
+    <label>Tab <select name="table" onchange="this.form.submit()">
+      <option value="raw_material"{% if inventory_table == 'raw_material' %} selected{% endif %}>Raw materials</option>
+      <option value="finished_good"{% if inventory_table == 'finished_good' %} selected{% endif %}>Finished goods</option>
+    </select></label>
+  </form>
+  {% if load_error %}<p class="form-errors">{{ load_error }}</p>{% endif %}
+  <table class="data-table">
+    <thead><tr><th>SKU</th><th>Vendor</th><th>Description</th><th class="num-col">On hand</th><th class="num-col">On order</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.sku|default:"—" }}</td>
+        <td>{{ row.vendor_name|default:"—" }}</td>
+        <td>{{ row.description|default:row.name|default:"—" }}</td>
+        <td class="num-col">{{ row.quantity_remaining|default:0 }}</td>
+        <td class="num-col">{{ row.on_order|default:0 }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="empty-row">No inventory rows.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

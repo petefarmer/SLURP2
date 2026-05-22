@@ -1,0 +1,123 @@
+{% load slurp_web slurp_table %}
+<div id="flash-messages" hx-swap-oob="true">
+  {% include 'erp_core/partials/messages.html' %}
+</div>
+<div class="invoices-table-wrap">
+  <table class="data-table invoices-table">
+    <thead>
+      <tr>
+        <th scope="col">
+          <a
+            href="#"
+            class="sort-link"
+            hx-get="{% url 'web:finance-invoices-table' %}"
+            hx-target="#invoices-table-container"
+            hx-swap="innerHTML"
+            hx-include="#invoices-filters"
+            hx-vals='{"sort": "invoice_number", "dir": "{% if sort_key == 'invoice_number' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'
+          >Invoice #</a>
+        </th>
+        <th scope="col">
+          <a href="#" class="sort-link" hx-get="{% url 'web:finance-invoices-table' %}" hx-target="#invoices-table-container" hx-swap="innerHTML" hx-include="#invoices-filters" hx-vals='{"sort": "customer", "dir": "{% if sort_key == 'customer' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'>Customer</a>
+        </th>
+        <th scope="col">Terms</th>
+        <th scope="col">
+          <a href="#" class="sort-link" hx-get="{% url 'web:finance-invoices-table' %}" hx-target="#invoices-table-container" hx-swap="innerHTML" hx-include="#invoices-filters" hx-vals='{"sort": "invoice_date", "dir": "{% if sort_key == 'invoice_date' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'>Issued</a>
+        </th>
+        <th scope="col">
+          <a href="#" class="sort-link" hx-get="{% url 'web:finance-invoices-table' %}" hx-target="#invoices-table-container" hx-swap="innerHTML" hx-include="#invoices-filters" hx-vals='{"sort": "due_date", "dir": "{% if sort_key == 'due_date' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'>Due</a>
+        </th>
+        <th scope="col" class="num-col">
+          <a href="#" class="sort-link" hx-get="{% url 'web:finance-invoices-table' %}" hx-target="#invoices-table-container" hx-swap="innerHTML" hx-include="#invoices-filters" hx-vals='{"sort": "grand_total", "dir": "{% if sort_key == 'grand_total' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'>Total</a>
+        </th>
+        <th scope="col">Aging</th>
+        <th scope="col">Tracking</th>
+        <th scope="col">
+          <a href="#" class="sort-link" hx-get="{% url 'web:finance-invoices-table' %}" hx-target="#invoices-table-container" hx-swap="innerHTML" hx-include="#invoices-filters" hx-vals='{"sort": "status", "dir": "{% if sort_key == 'status' and sort_dir == 'asc' %}desc{% else %}asc{% endif %}"}'>Status</a>
+        </th>
+        <th scope="col">PDF</th>
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for inv in page.object_list %}
+      <tr>
+        <td>
+          <a href="{% url 'web:invoice-detail' inv.pk %}">{{ inv.invoice_number }}</a>
+        </td>
+        <td>{{ inv|invoice_customer_name }}</td>
+        <td>{{ inv|invoice_payment_terms }}</td>
+        <td>{{ inv.invoice_date|date:"Y-m-d" }}</td>
+        <td>{{ inv.due_date|date:"Y-m-d" }}</td>
+        <td class="num-col">${{ inv.grand_total|floatformat:2 }}</td>
+        <td>
+          {% if inv.status == 'draft' or inv.status == 'paid' %}
+          <span class="muted">—</span>
+          {% else %}
+          <span class="aging-pill {{ inv.days_aging|invoice_aging_class }}">{{ inv.days_aging|invoice_aging_label }}</span>
+          {% endif %}
+        </td>
+        <td class="tracking-cell">{{ inv|invoice_tracking }}</td>
+        <td>
+          <form method="post" action="{% url 'web:invoice-status' inv.pk %}" class="status-form">
+            {% csrf_token %}
+            <select
+              name="new_status"
+              class="status-select status-{{ inv.status }}"
+              aria-label="Status for {{ inv.invoice_number }}"
+              hx-post="{% url 'web:invoice-status' inv.pk %}"
+              hx-target="#invoices-table-container"
+              hx-swap="innerHTML"
+              hx-include="#invoices-filters"
+            >
+              {% for value, label in status_choices %}
+              <option value="{{ value }}"{% if inv.status == value %} selected{% endif %}>{{ value|invoice_status_label }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+        <td>
+          <a href="{% url 'web:invoice-pdf' inv.pk %}" target="_blank" rel="noopener">PDF</a>
+        </td>
+        {% if allow_delete %}
+        <td>{% if inv.status == 'draft' %}{% row_delete delete_url_name inv.pk %}{% else %}—{% endif %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="{% if allow_delete %}10{% else %}9{% endif %}" class="empty-row">
+          {% if search_query or status_filter %}No invoices match your filters.{% else %}No invoices in database.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if paginator.num_pages > 1 %}
+  <nav class="table-pager" aria-label="Invoices pagination">
+    {% if page.has_previous %}
+    <button
+      type="button"
+      class="btn btn-secondary"
+      hx-get="{% url 'web:finance-invoices-table' %}?page={{ page.previous_page_number }}&sort={{ sort_key }}&dir={{ sort_dir }}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+      hx-target="#invoices-table-container"
+      hx-swap="innerHTML"
+      hx-include="#invoices-filters"
+    >Previous</button>
+    {% endif %}
+    <span class="pager-status">Page {{ page.number }} of {{ paginator.num_pages }} ({{ paginator.count }} invoices)</span>
+    {% if page.has_next %}
+    <button
+      type="button"
+      class="btn btn-secondary"
+      hx-get="{% url 'web:finance-invoices-table' %}?page={{ page.next_page_number }}&sort={{ sort_key }}&dir={{ sort_dir }}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+      hx-target="#invoices-table-container"
+      hx-swap="innerHTML"
+      hx-include="#invoices-filters"
+    >Next</button>
+    {% endif %}
+  </nav>
+  {% elif paginator.count %}
+  <p class="pager-status muted">{{ paginator.count }} invoice{{ paginator.count|pluralize }}</p>
+  {% endif %}
+</div>

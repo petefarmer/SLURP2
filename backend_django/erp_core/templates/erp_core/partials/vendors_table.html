@@ -1,0 +1,34 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'name' 'Name' %}
+        {% sortable_th 'vendor_id' 'ID' %}
+        {% sortable_th 'contact' 'Contact' %}
+        {% sortable_th 'approval' 'Approval' %}
+        <th scope="col">Risk</th>
+        <th scope="col">On-time %</th>
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for vendor in page.object_list %}
+      <tr>
+        <td><a href="{% url 'web:vendor-detail' vendor.pk %}">{{ vendor.name }}</a></td>
+        <td>{{ vendor.vendor_id|default:"—" }}</td>
+        <td>{{ vendor.contact_name|default:"—" }}</td>
+        <td><span class="status-badge status-{{ vendor.approval_status }}">{{ vendor.get_approval_status_display }}</span></td>
+        <td>{{ vendor.get_risk_profile_display }}</td>
+        <td class="num-col">{{ vendor.on_time_performance|floatformat:1 }}%</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name vendor.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="{% if allow_delete %}7{% else %}6{% endif %}" class="empty-row">No vendors match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="vendors-table-container" table_url_name="web:quality-vendors-table" filters_form_id="vendors-filters" %}
+</div>

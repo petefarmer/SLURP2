@@ -1,0 +1,122 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ order.so_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section sales-order-detail">
+  <p class="breadcrumb"><a href="{% url 'web:sales-orders' %}">Sales orders</a> / {{ order.so_number }}</p>
+  <div class="page-heading-row">
+    <h2>Sales order {{ order.so_number }}</h2>
+    <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+  </div>
+
+  <div class="so-action-bar">
+    {% if order.status == 'draft' %}
+    <a href="{% url 'web:sales-order-edit' order.pk %}" class="btn btn-secondary">Edit order</a>
+    {% endif %}
+    {% if can_allocate and not order.drop_ship %}
+    <a href="{% url 'web:sales-order-allocate' order.pk %}" class="btn btn-secondary">Allocate lots</a>
+    {% endif %}
+    {% if can_issue %}
+    <form method="post" action="{% url 'web:sales-order-issue' order.pk %}" class="inline-action-form">
+      {% csrf_token %}
+      {% if is_staff %}
+      <label class="inline-label">Issue date <input type="date" name="issue_date" class="input-compact"></label>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Issue order</button>
+    </form>
+    {% endif %}
+
+    {% if can_allocate and not order.drop_ship %}
+    <form method="post" action="{% url 'web:sales-order-allocate-fifo' order.pk %}" class="inline-action-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Auto-allocate (FIFO)</button>
+    </form>
+    {% endif %}
+
+    {% if needs_drop_ship_confirm %}
+    <form method="post" action="{% url 'web:sales-order-drop-ship' order.pk %}" class="inline-action-form">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Confirm drop ship</button>
+    </form>
+    {% endif %}
+
+    {% if total_allocated > 0 or order.drop_ship %}
+    <a href="{{ pick_list_url }}" class="btn btn-secondary" target="_blank" rel="noopener">Pick list</a>
+    {% endif %}
+
+    {% if can_cancel %}
+    <form method="post" action="{% url 'web:sales-order-cancel' order.pk %}" class="inline-action-form"
+      onsubmit="return confirm('Cancel this sales order?');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Cancel order</button>
+    </form>
+    {% endif %}
+
+    {% if can_revert %}
+    <form method="post" action="{% url 'web:sales-order-revert' order.pk %}" class="inline-action-form"
+      onsubmit="return confirm('Revert to draft? Allocations will be cleared.');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-secondary">Revert to draft</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <dl class="detail-grid">
+    <div><dt>Customer</dt><dd>{{ customer_display }}</dd></div>
+    <div><dt>Customer PO</dt><dd>{{ order.customer_reference_number|default:"—" }}</dd></div>
+    <div><dt>Order date</dt><dd>{{ order.order_date|date:"Y-m-d H:i" }}</dd></div>
+    <div><dt>Expected ship</dt><dd>{% if order.expected_ship_date %}{{ order.expected_ship_date|date:"Y-m-d" }}{% else %}—{% endif %}</dd></div>
+    <div><dt>Drop ship</dt><dd>{% if order.drop_ship %}Yes{% else %}No{% endif %}</dd></div>
+    <div><dt>Carrier</dt><dd>{{ order.carrier|default:"—" }}</dd></div>
+    <div><dt>Tracking</dt><dd>{{ order.tracking_number|default:"—" }}</dd></div>
+  </dl>
+
+  <h3>Line items</h3>
+  <table class="data-table">
+    <thead><tr><th>SKU</th><th>Item</th><th class="num-col">Ordered</th><th class="num-col">Allocated</th><th class="num-col">Shipped</th></tr></thead>
+    <tbody>
+      {% for line in order.items.all %}
+      <tr>
+        <td>{{ line.item.sku }}</td>
+        <td>{{ line.item.name }}</td>
+        <td class="num-col">{{ line.quantity_ordered }}</td>
+        <td class="num-col">{{ line.quantity_allocated }}</td>
+        <td class="num-col">{{ line.quantity_shipped }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty-row">No line items.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if can_ship %}
+  <section class="so-checkout-panel">
+    <h3>Checkout (ship)</h3>
+    <p class="lead">Ship remaining allocated quantity. Carrier and piece details are required (same as React checkout).</p>
+    <form method="post" action="{% url 'web:sales-order-ship' order.pk %}" class="checkout-form">
+      {% csrf_token %}
+      <div class="form-row">
+        <label>Ship date <input type="date" name="ship_date" required value="{% now 'Y-m-d' %}"></label>
+        <label>Carrier <input type="text" name="carrier" required placeholder="FedEx, UPS…" value="{{ order.carrier|default:'' }}"></label>
+        <label>Tracking <input type="text" name="tracking_number" placeholder="Optional" value="{{ order.tracking_number|default:'' }}"></label>
+        <label>Pieces <input type="number" name="pieces" min="1" value="1" required></label>
+      </div>
+      <div class="form-row">
+        <label>Dimensions (one line per piece)
+          <textarea name="piece_dimensions" rows="2" placeholder="e.g. 48x40x48">48x40x48</textarea>
+        </label>
+        <label>Weights (one line per piece)
+          <textarea name="piece_weights" rows="2" placeholder="e.g. 45 lbs">45 lbs</textarea>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" onclick="return confirm('Complete checkout for this order?');">Complete checkout</button>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if order.status == 'shipped' or order.status == 'completed' %}
+  <p class="detail-actions"><a href="{{ packing_list_url }}" class="btn btn-secondary" target="_blank" rel="noopener">Packing list (PDF)</a></p>
+  {% endif %}
+
+  {% if order.notes %}<h3>Notes</h3><p>{{ order.notes }}</p>{% endif %}
+</section>
+{% endblock %}

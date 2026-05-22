@@ -1,0 +1,9 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ module_title }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>{{ module_title }}</h2>
+  <p class="lead">{{ module_blurb }}</p>
+  <p><a href="{% url 'web:dashboard' %}">← Back to dashboard</a></p>
+</section>
+{% endblock %}

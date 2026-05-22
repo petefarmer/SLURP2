@@ -1,0 +1,40 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Items — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Items</h2>
+    {% table_toolbar 'inventory-items' %}
+  </div>
+  <p class="lead">Search and paginate without full page reloads (HTMX).</p>
+
+  <div class="htmx-toolbar">
+    <label for="items-search">Search SKU, name, vendor</label>
+    <input
+      type="search"
+      id="items-search"
+      name="q"
+      class="search-input"
+      placeholder="Type to filter…"
+      hx-get="{% url 'web:inventory-items-table' %}"
+      hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#items-table-container"
+      hx-swap="innerHTML"
+      hx-include="this"
+      hx-indicator="#items-table-spinner"
+      autocomplete="off"
+    >
+    <span id="items-table-spinner" class="htmx-indicator">Loading…</span>
+  </div>
+
+  <div
+    id="items-table-container"
+    hx-get="{% url 'web:inventory-items-table' %}"
+    hx-trigger="load"
+    hx-swap="innerHTML"
+  >
+    <p class="muted">Loading items…</p>
+  </div>
+</section>
+{% endblock %}

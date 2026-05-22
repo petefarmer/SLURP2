@@ -1,0 +1,29 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Purchase orders — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Purchase orders</h2>
+    <a href="{% url 'web:po-create' %}" class="btn btn-primary">Create PO</a>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>PO #</th><th>Vendor</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for po in orders %}
+      <tr>
+        <td>{{ po.po_number }}</td>
+        <td>{{ po.vendor_customer_name }}</td>
+        <td>{{ po.get_status_display }}</td>
+        <td>
+          {% if po.status == 'draft' %}
+          <form method="post" action="{% url 'web:po-issue' po.pk %}" class="inline-action-form">{% csrf_token %}
+            <button type="submit" class="btn btn-secondary">Issue</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="empty-row">No purchase orders.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

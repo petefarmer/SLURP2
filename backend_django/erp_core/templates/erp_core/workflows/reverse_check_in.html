@@ -1,0 +1,17 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Reverse check-in — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Reverse check-in</h2>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Lot number <input type="text" name="lot_number" placeholder="WWI lot #"></label>
+    <p class="muted">— or —</p>
+    <label>PO number (bulk) <input type="text" name="po_number"></label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" onclick="return confirm('Reverse this check-in?');">Reverse</button>
+      <a href="{% url 'web:inventory' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

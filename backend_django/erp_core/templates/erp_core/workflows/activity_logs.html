@@ -1,0 +1,56 @@
+{% extends "erp_core/base.html" %}
+{% block content %}
+<section class="page-section">
+  <p class="breadcrumb"><a href="{% url 'web:inventory' %}">Inventory</a> / {{ title }}</p>
+  <h2>{{ title }}</h2>
+  <p>
+    <a href="?type=checkin"{% if log_type == 'checkin' %} class="active-tab"{% endif %}>Check-in</a> |
+    <a href="?type=production"{% if log_type == 'production' %} class="active-tab"{% endif %}>Production</a> |
+    <a href="?type=po"{% if log_type == 'po' %} class="active-tab"{% endif %}>PO</a>
+  </p>
+  {% if log_type == 'checkin' %}
+  <table class="data-table">
+    <thead><tr><th>Lot</th><th>SKU</th><th>PO</th><th class="num-col">Qty</th><th>When</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.lot_number }}</td>
+        <td>{{ log.item_sku }}</td>
+        <td>{{ log.po_number|default:"—" }}</td>
+        <td class="num-col">{{ log.quantity }}</td>
+        <td>{{ log.checked_in_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="empty-row">No logs.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% elif log_type == 'production' %}
+  <table class="data-table">
+    <thead><tr><th>Batch</th><th>FG SKU</th><th>Closed by</th><th>When</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.batch_number|default:"—" }}</td>
+        <td>{{ log.finished_good_sku }}</td>
+        <td>{{ log.closed_by|default:"—" }}</td>
+        <td>{{ log.logged_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="empty-row">No logs.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <table class="data-table">
+    <thead><tr><th>PO</th><th>Action</th><th>User</th><th>When</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.po_number }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.logged_by|default:"—" }}</td>
+        <td>{{ log.logged_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="empty-row">No logs.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

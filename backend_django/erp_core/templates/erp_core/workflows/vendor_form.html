@@ -1,0 +1,15 @@
+{% extends "erp_core/base.html" %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Create vendor</h2>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Name <input type="text" name="name" required></label>
+    <label>Contact <input type="text" name="contact_name"></label>
+    <label>Email <input type="email" name="email"></label>
+    <label>Phone <input type="text" name="phone"></label>
+    <label>Payment terms <input type="text" name="payment_terms"></label>
+    <button type="submit" class="btn btn-primary">Create</button>
+  </form>
+</section>
+{% endblock %}

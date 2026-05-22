@@ -1,0 +1,99 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Dashboard — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Dashboard</h2>
+  <p class="lead">Overview as of {{ as_of_date|date:"Y-m-d" }}.</p>
+
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Lots on hand</span>
+      <span class="kpi-value">{{ inventory.lots_on_hand }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Open sales orders</span>
+      <span class="kpi-value">{{ sales.open_orders }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Open batches</span>
+      <span class="kpi-value">{{ production.open_batches }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">AR open</span>
+      <span class="kpi-value">${{ finance.ar_open|floatformat:2 }}</span>
+    </div>
+  </div>
+
+  <h3 class="dashboard-module-heading"><a href="{{ inventory.url }}">Inventory</a></h3>
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Items</span>
+      <span class="kpi-value">{{ inventory.items }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Lots on hand</span>
+      <span class="kpi-value">{{ inventory.lots_on_hand }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Draft POs</span>
+      <span class="kpi-value">{{ inventory.draft_pos }}</span>
+    </div>
+  </div>
+
+  <h3 class="dashboard-module-heading"><a href="{{ sales.url }}">Sales</a></h3>
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Active customers</span>
+      <span class="kpi-value">{{ sales.customers }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Open orders</span>
+      <span class="kpi-value">{{ sales.open_orders }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Draft orders</span>
+      <span class="kpi-value">{{ sales.draft_orders }}</span>
+    </div>
+  </div>
+
+  <h3 class="dashboard-module-heading"><a href="{{ production.url }}">Production</a></h3>
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Open batches</span>
+      <span class="kpi-value">{{ production.open_batches }}</span>
+    </div>
+  </div>
+
+  <h3 class="dashboard-module-heading"><a href="{{ quality.url }}">Quality</a></h3>
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Vendors</span>
+      <span class="kpi-value">{{ quality.vendors }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Pending approval</span>
+      <span class="kpi-value">{{ quality.pending_approval }}</span>
+    </div>
+  </div>
+
+  <h3 class="dashboard-module-heading"><a href="{{ finance.url }}">Finance</a></h3>
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">AR open</span>
+      <span class="kpi-value">${{ finance.ar_open|floatformat:2 }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">AP open</span>
+      <span class="kpi-value">${{ finance.ap_open|floatformat:2 }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Draft invoices</span>
+      <span class="kpi-value">{{ finance.draft_invoices }}</span>
+    </div>
+    <div class="finance-kpi-card">
+      <span class="kpi-label">Open fiscal periods</span>
+      <span class="kpi-value">{{ finance.open_periods }}</span>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "erp_core/base.html" %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Create repack batch</h2>
+  <p class="lead">Simplified repack: one input lot. Full production batches with formulas need multiple inputs via API.</p>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Input lot <select name="lot_id" required>{% for lot in lots %}<option value="{{ lot.id }}">{{ lot.lot_number }} — {{ lot.item.sku }} ({{ lot.quantity_remaining }})</option>{% endfor %}</select></label>
+    <label>Qty used <input type="number" step="any" name="quantity_used" required></label>
+    <label>Output qty <input type="number" step="any" name="quantity_produced"></label>
+    <label>Production date <input type="date" name="production_date"></label>
+    <button type="submit" class="btn btn-primary">Create batch</button>
+  </form>
+</section>
+{% endblock %}

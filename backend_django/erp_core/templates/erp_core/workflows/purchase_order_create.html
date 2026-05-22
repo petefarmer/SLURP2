@@ -1,0 +1,22 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Create PO — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Create purchase order</h2>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Vendor <select name="vendor_id" required>{% for v in vendors %}<option value="{{ v.id }}">{{ v.name }}</option>{% endfor %}</select></label>
+    <label>Expected delivery <input type="date" name="expected_delivery_date"></label>
+    <label>Notes <textarea name="notes" rows="2"></textarea></label>
+    <h3>Lines</h3>
+    {% for i in po_line_range %}
+    <div class="line-row">
+      <select name="po_line_{{ forloop.counter0 }}_item_id"><option value="">—</option>{% for item in items %}<option value="{{ item.id }}">{{ item.sku }}</option>{% endfor %}</select>
+      <input type="number" name="po_line_{{ forloop.counter0 }}_quantity" placeholder="Qty" step="any">
+      <input type="number" name="po_line_{{ forloop.counter0 }}_unit_cost" placeholder="Cost" step="0.01">
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Create PO</button>
+  </form>
+</section>
+{% endblock %}

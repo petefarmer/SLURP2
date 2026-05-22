@@ -1,0 +1,7 @@
+{% if show %}
+<form method="post" action="{{ action }}" class="inline-action-form row-delete-form"
+  onsubmit="return confirm('{{ confirm_msg|escapejs }}');">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+</form>
+{% endif %}

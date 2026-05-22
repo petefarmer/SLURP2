@@ -1,0 +1,17 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ customer.name }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <p class="breadcrumb"><a href="{% url 'web:sales-customers' %}">Customers</a> / {{ customer.name }}</p>
+  <h2>{{ customer.name }}</h2>
+  <dl class="detail-grid">
+    <div><dt>Customer ID</dt><dd>{{ customer.customer_id }}</dd></div>
+    <div><dt>Contact</dt><dd>{{ customer.contact_name|default:"—" }}</dd></div>
+    <div><dt>Email</dt><dd>{{ customer.email|default:"—" }}</dd></div>
+    <div><dt>Phone</dt><dd>{{ customer.phone|default:"—" }}</dd></div>
+    <div><dt>Payment terms</dt><dd>{{ customer.payment_terms|default:"—" }}</dd></div>
+    <div><dt>Active</dt><dd>{% if customer.is_active %}Yes{% else %}No{% endif %}</dd></div>
+  </dl>
+  {% if customer.notes %}<h3>Notes</h3><p>{{ customer.notes }}</p>{% endif %}
+</section>
+{% endblock %}

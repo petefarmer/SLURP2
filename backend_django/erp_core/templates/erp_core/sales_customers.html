@@ -1,0 +1,25 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Customers — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Customers</h2>
+    {% table_toolbar 'sales-customers' %}
+  </div>
+  <p class="lead">Customer master list (CRM).</p>
+  <form id="customers-filters" class="htmx-toolbar">
+    <label for="customers-search">Search</label>
+    <input type="search" id="customers-search" name="q" class="search-input" placeholder="Name, ID, email…" value="{{ search_query }}"
+      hx-get="{% url 'web:sales-customers-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#customers-table-container" hx-swap="innerHTML" hx-include="#customers-filters" hx-indicator="#customers-spinner" autocomplete="off">
+    <label><input type="checkbox" name="active" value="1"{% if active_only %} checked{% endif %}
+      hx-get="{% url 'web:sales-customers-table' %}" hx-trigger="change"
+      hx-target="#customers-table-container" hx-swap="innerHTML" hx-include="#customers-filters" hx-indicator="#customers-spinner"> Active only</label>
+    <span id="customers-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="customers-table-container" hx-get="{% url 'web:sales-customers-table' %}{% if active_only %}?active=1{% endif %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading customers…</p>
+  </div>
+</section>
+{% endblock %}

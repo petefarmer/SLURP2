@@ -1,0 +1,34 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Batch tickets — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <div>
+      <h2>Batch tickets</h2>
+      <p class="lead">Search and filter production batches.</p>
+    </div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'production-batches' %}
+      {% if open_count %}<span class="badge badge-draft">{{ open_count }} open</span>{% endif %}
+    </div>
+  </div>
+  <form id="batches-filters" class="htmx-toolbar">
+    <label for="batches-search">Search</label>
+    <input type="search" id="batches-search" name="q" class="search-input" placeholder="Batch #, SKU, name…" value="{{ search_query }}"
+      hx-get="{% url 'web:production-batches-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#batches-table-container" hx-swap="innerHTML" hx-include="#batches-filters" hx-indicator="#batches-spinner" autocomplete="off">
+    <label for="batches-bucket">Show</label>
+    <select id="batches-bucket" name="bucket" hx-get="{% url 'web:production-batches-table' %}" hx-trigger="change"
+      hx-target="#batches-table-container" hx-swap="innerHTML" hx-include="#batches-filters" hx-indicator="#batches-spinner">
+      <option value="">All</option>
+      <option value="open"{% if bucket_filter == 'open' %} selected{% endif %}>Open</option>
+      <option value="closed"{% if bucket_filter == 'closed' %} selected{% endif %}>Closed</option>
+    </select>
+    <span id="batches-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="batches-table-container" hx-get="{% url 'web:production-batches-table' %}{% if bucket_filter %}?bucket={{ bucket_filter|urlencode }}{% endif %}{% if search_query %}{% if bucket_filter %}&{% else %}?{% endif %}q={{ search_query|urlencode }}{% endif %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading batches…</p>
+  </div>
+</section>
+{% endblock %}

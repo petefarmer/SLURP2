@@ -1,0 +1,21 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Bank reconciliation — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Bank reconciliation</h2>
+    {% table_toolbar 'finance-bank-reconciliation' %}
+  </div>
+  <form id="br-filters" class="htmx-toolbar">
+    <label for="br-search">Search</label>
+    <input type="search" id="br-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-bank-reconciliation-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#br-table-container" hx-swap="innerHTML" hx-include="#br-filters" hx-indicator="#br-spinner" autocomplete="off">
+    <span id="br-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="br-table-container" hx-get="{% url 'web:finance-bank-reconciliation-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

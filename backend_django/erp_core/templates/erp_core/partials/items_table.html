@@ -1,0 +1,36 @@
+{% load slurp_table %}
+<div class="items-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'sku' 'SKU' %}
+        {% sortable_th 'name' 'Name' %}
+        {% sortable_th 'item_type' 'Type' %}
+        {% sortable_th 'vendor' 'Vendor' %}
+        {% sortable_th 'unit_of_measure' 'UoM' %}
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in page.object_list %}
+      <tr>
+        <td>{{ item.sku }}</td>
+        <td>{{ item.name }}</td>
+        <td>{{ item.get_item_type_display }}</td>
+        <td>{{ item.vendor|default:"—" }}</td>
+        <td>{{ item.get_unit_of_measure_display }}</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name item.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="{% if allow_delete %}6{% else %}5{% endif %}" class="empty-row">
+          {% if search_query %}No items match “{{ search_query }}”.{% else %}No items in database.{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="items-table-container" table_url_name="web:inventory-items-table" filters_form_id="items-search" %}
+</div>

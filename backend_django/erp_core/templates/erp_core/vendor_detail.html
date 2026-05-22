@@ -1,0 +1,28 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ vendor.name }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <p class="breadcrumb"><a href="{% url 'web:quality-vendors' %}">Vendors</a> / {{ vendor.name }}</p>
+  <div class="page-heading-row">
+    <h2>{{ vendor.name }}</h2>
+    <span class="status-badge status-{{ vendor.approval_status }}">{{ vendor.get_approval_status_display }}</span>
+  </div>
+  <dl class="detail-grid">
+    <div><dt>Vendor ID</dt><dd>{{ vendor.vendor_id|default:"—" }}</dd></div>
+    <div><dt>Contact</dt><dd>{{ vendor.contact_name|default:"—" }}</dd></div>
+    <div><dt>Email</dt><dd>{{ vendor.email|default:"—" }}</dd></div>
+    <div><dt>Phone</dt><dd>{{ vendor.phone|default:"—" }}</dd></div>
+    <div><dt>Risk profile</dt><dd>{{ vendor.get_risk_profile_display }}</dd></div>
+    <div><dt>Payment terms</dt><dd>{{ vendor.payment_terms|default:"—" }}</dd></div>
+    <div><dt>On-time performance</dt><dd>{{ vendor.on_time_performance|floatformat:1 }}%</dd></div>
+    <div><dt>Quality complaints</dt><dd>{{ vendor.quality_complaints }}</dd></div>
+  </dl>
+  {% if vendor.notes %}<h3>Notes</h3><p>{{ vendor.notes }}</p>{% endif %}
+  {% if vendor.approval_status == 'pending' %}
+  <form method="post" action="{% url 'web:vendor-approve' vendor.pk %}" class="inline-action-form" style="margin-top:1rem;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary">Approve vendor</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

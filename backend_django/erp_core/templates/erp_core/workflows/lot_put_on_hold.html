@@ -1,0 +1,28 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Put on hold — {{ lot.lot_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-page">
+  <p class="breadcrumb">
+    <a href="{% url 'web:inventory' %}">Inventory</a> /
+    <a href="{% url 'web:inventory-lots' %}">Lots</a> /
+    <a href="{% url 'web:lot-detail' lot.pk %}">{{ lot.lot_number }}</a> / Put on hold
+  </p>
+  <h2>Put on hold — {{ lot.lot_number }}</h2>
+  <p>{{ lot.item.sku }} — {{ lot.item.name }}</p>
+  <dl class="detail-grid compact-grid">
+    <div><dt>Remaining</dt><dd>{{ qty_breakdown.quantity_physical }}</dd></div>
+    <div><dt>Already on hold</dt><dd>{{ qty_breakdown.quantity_on_hold }}</dd></div>
+    <div><dt>Available to hold</dt><dd><strong>{{ available }}</strong></dd></div>
+  </dl>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Quantity to put on hold
+      <input type="number" name="quantity" step="any" min="0.0001" max="{{ available }}" value="{{ available }}" required>
+    </label>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Put on hold</button>
+      <a href="{% url 'web:lot-detail' lot.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

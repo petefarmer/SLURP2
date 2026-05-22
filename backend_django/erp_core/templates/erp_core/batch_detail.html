@@ -1,0 +1,34 @@
+{% extends "erp_core/base.html" %}
+{% block title %}{{ batch.batch_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <p class="breadcrumb"><a href="{% url 'web:production-batches' %}">Batch tickets</a> / {{ batch.batch_number }}</p>
+  <div class="page-heading-row">
+    <h2>Batch {{ batch.batch_number }}</h2>
+    <span class="status-badge status-{{ batch.status }}">{{ batch.get_status_display }}</span>
+  </div>
+  <dl class="detail-grid">
+    <div><dt>Finished good</dt><dd>{{ batch.finished_good_item.sku }} — {{ batch.finished_good_item.name }}</dd></div>
+    <div><dt>Type</dt><dd>{{ batch.get_batch_type_display }}</dd></div>
+    <div><dt>Planned qty</dt><dd>{{ batch.quantity_produced }}</dd></div>
+    <div><dt>Actual qty</dt><dd>{{ batch.quantity_actual }}</dd></div>
+    <div><dt>Variance</dt><dd>{{ batch.variance }}</dd></div>
+    <div><dt>Production date</dt><dd>{{ batch.production_date|date:"Y-m-d H:i" }}</dd></div>
+    <div><dt>Closed</dt><dd>{% if batch.closed_date %}{{ batch.closed_date|date:"Y-m-d H:i" }}{% else %}—{% endif %}</dd></div>
+  </dl>
+  {% if batch.notes %}<h3>Notes</h3><p>{{ batch.notes }}</p>{% endif %}
+  {% if batch.status == 'in_progress' %}
+  <section class="so-checkout-panel">
+    <h3>Close batch</h3>
+    <form method="post" action="{% url 'web:batch-close' batch.pk %}" class="workflow-form checkout-form">
+      {% csrf_token %}
+      <label>Actual qty <input type="number" step="any" name="quantity_actual" value="{{ batch.quantity_produced }}"></label>
+      <label>Wastes <input type="number" step="any" name="wastes" value="0"></label>
+      <label>Spills <input type="number" step="any" name="spills" value="0"></label>
+      <label>Closed date <input type="date" name="closed_date"></label>
+      <button type="submit" class="btn btn-primary">Close batch</button>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

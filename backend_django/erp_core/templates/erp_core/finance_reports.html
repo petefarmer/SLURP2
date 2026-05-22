@@ -1,0 +1,27 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Financial reports — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Financial reports</h2>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:finance-pl-actual' %}">P&amp;L Actual</a> — income statement from GL</li>
+    <li><a href="{% url 'web:finance-pl-proforma' %}">P&amp;L Pro-Forma</a> — customer forecast projections</li>
+  </ul>
+  <h3>Trial balance</h3>
+  <form method="get" class="htmx-toolbar">
+    <label>As of <input type="date" name="as_of" value="{{ trial_balance.as_of_date }}" onchange="this.form.submit()"></label>
+  </form>
+  <table class="data-table">
+    <thead><tr><th>Account</th><th>Type</th><th class="num-col">Balance</th></tr></thead>
+    <tbody>
+      {% for row in trial_balance.accounts %}
+      <tr>
+        <td>{{ row.account_number }} {{ row.account_name }}</td>
+        <td>{{ row.account_type }}</td>
+        <td class="num-col">${{ row.balance|floatformat:2 }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="3" class="empty-row">No balances for this date.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Release from hold — {{ lot.lot_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-page">
+  <p class="breadcrumb">
+    <a href="{% url 'web:inventory' %}">Inventory</a> /
+    <a href="{% url 'web:inventory-lots' %}">Lots</a> /
+    <a href="{% url 'web:lot-detail' lot.pk %}">{{ lot.lot_number }}</a> / Release from hold
+  </p>
+  <h2>Release from hold — {{ lot.lot_number }}</h2>
+  <p>{{ lot.item.sku }} — {{ lot.item.name }}</p>
+  <p>On hold: <strong>{{ on_hold }}</strong> {{ qty_breakdown.unit_of_measure }}</p>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Quantity to release
+      <input type="number" name="quantity" step="any" min="0.0001" max="{{ on_hold }}" value="{{ on_hold }}" required>
+    </label>
+    {% if coa_required_on_full_release %}
+    <fieldset>
+      <legend>COA / micro results</legend>
+      <p class="muted">Required only when you release the full on-hold amount on a manufactured lot without an existing certificate. Partial releases skip COA.</p>
+      {% if formula_qc %}
+      <label>{{ formula_qc.qc_parameter_name }}
+        {% if formula_qc.qc_spec_min is not None or formula_qc.qc_spec_max is not None %}
+        <span class="muted">({{ formula_qc.qc_spec_min }} – {{ formula_qc.qc_spec_max }})</span>
+        {% endif %}
+        <input type="number" step="any" name="coa_qc_result_value" required>
+      </label>
+      {% endif %}
+      {% for line in template_lines %}
+      <label>{{ line.test_name }}
+        <span class="muted">{{ line.specification_text }}</span>
+        <input type="text" name="coa_line_{{ line.id }}_result" required>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Release from hold</button>
+      <a href="{% url 'web:lot-detail' lot.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

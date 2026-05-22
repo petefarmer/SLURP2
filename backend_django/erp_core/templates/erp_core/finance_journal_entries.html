@@ -1,0 +1,29 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Journal entries — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Journal entries</h2>
+    {% table_toolbar 'finance-journal-entries' %}
+  </div>
+  <form id="je-filters" class="htmx-toolbar">
+    <label for="je-search">Search</label>
+    <input type="search" id="je-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-journal-entries-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#je-table-container" hx-swap="innerHTML" hx-include="#je-filters" hx-indicator="#je-spinner" autocomplete="off">
+    <label for="je-status">Status</label>
+    <select id="je-status" name="status" hx-get="{% url 'web:finance-journal-entries-table' %}" hx-trigger="change"
+      hx-target="#je-table-container" hx-swap="innerHTML" hx-include="#je-filters" hx-indicator="#je-spinner">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <span id="je-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="je-table-container" hx-get="{% url 'web:finance-journal-entries-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

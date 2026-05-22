@@ -1,0 +1,12 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Production — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Production</h2>
+  <p class="lead">Batch tickets and manufacturing workflows.</p>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:repack-batch-create' %}">Create repack batch</a></li>
+    <li><a href="{% url 'web:production-batches' %}">Batch tickets</a> — open and closed batches</li>
+  </ul>
+</section>
+{% endblock %}

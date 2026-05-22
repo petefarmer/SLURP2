@@ -1,0 +1,32 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Sales orders — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <div><h2>Sales orders</h2><p class="lead">Order pipeline — search and filter by status.</p></div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'sales-orders' %}
+      {% if draft_count %}<span class="badge badge-draft">{{ draft_count }} draft{{ draft_count|pluralize }}</span>{% endif %}
+    </div>
+  </div>
+  <form id="orders-filters" class="htmx-toolbar">
+    <label for="orders-search">Search</label>
+    <input type="search" id="orders-search" name="q" class="search-input" placeholder="SO #, customer, PO ref…" value="{{ search_query }}"
+      hx-get="{% url 'web:sales-orders-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#orders-table-container" hx-swap="innerHTML" hx-include="#orders-filters" hx-indicator="#orders-spinner" autocomplete="off">
+    <label for="orders-status">Status</label>
+    <select id="orders-status" name="status" hx-get="{% url 'web:sales-orders-table' %}" hx-trigger="change"
+      hx-target="#orders-table-container" hx-swap="innerHTML" hx-include="#orders-filters" hx-indicator="#orders-spinner">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <span id="orders-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="orders-table-container" hx-get="{% url 'web:sales-orders-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading orders…</p>
+  </div>
+</section>
+{% endblock %}

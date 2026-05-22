@@ -1,0 +1,10 @@
+<th scope="col"{% if active %} class="sort-active sort-{{ sort_dir }}"{% endif %}>
+  <a href="#"
+    class="sort-link"
+    hx-get="{{ table_hx_url }}"
+    hx-target="#{{ table_container_id }}"
+    hx-swap="innerHTML"
+    {% if table_filters_form_id %}hx-include="#{{ table_filters_form_id }}"{% endif %}
+    hx-vals='{"sort": "{{ field }}", "dir": "{{ next_dir }}"}'
+  >{{ label }}{% if active %}{% if sort_dir == 'asc' %} ▲{% else %} ▼{% endif %}{% endif %}</a>
+</th>

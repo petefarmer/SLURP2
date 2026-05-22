@@ -1,0 +1,16 @@
+{% extends "erp_core/base.html" %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Create item</h2>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>SKU <input type="text" name="sku" required></label>
+    <label>Name <input type="text" name="name" required></label>
+    <label>Type <select name="item_type"><option value="raw_material">Raw material</option><option value="indirect_material">Indirect</option><option value="distributed_item">Distributed</option><option value="finished_good">Finished good</option></select></label>
+    <label>UoM <select name="unit_of_measure"><option value="lbs">lbs</option><option value="kg">kg</option><option value="ea">ea</option></select></label>
+    <label>Vendor <input type="text" name="vendor"></label>
+    <label>Vendor item # <input type="text" name="vendor_item_number"></label>
+    <button type="submit" class="btn btn-primary">Create</button>
+  </form>
+</section>
+{% endblock %}

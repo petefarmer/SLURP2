@@ -1,0 +1,32 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Vendors — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <div><h2>Vendors</h2><p class="lead">Approved supplier list and approval workflow.</p></div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'quality-vendors' %}
+      {% if pending_count %}<span class="badge badge-draft">{{ pending_count }} pending</span>{% endif %}
+    </div>
+  </div>
+  <form id="vendors-filters" class="htmx-toolbar">
+    <label for="vendors-search">Search</label>
+    <input type="search" id="vendors-search" name="q" class="search-input" placeholder="Name, ID, contact…" value="{{ search_query }}"
+      hx-get="{% url 'web:quality-vendors-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#vendors-table-container" hx-swap="innerHTML" hx-include="#vendors-filters" hx-indicator="#vendors-spinner" autocomplete="off">
+    <label for="vendors-approval">Approval</label>
+    <select id="vendors-approval" name="approval" hx-get="{% url 'web:quality-vendors-table' %}" hx-trigger="change"
+      hx-target="#vendors-table-container" hx-swap="innerHTML" hx-include="#vendors-filters" hx-indicator="#vendors-spinner">
+      <option value="">All</option>
+      {% for value, label in approval_choices %}
+      <option value="{{ value }}"{% if approval_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <span id="vendors-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="vendors-table-container" hx-get="{% url 'web:quality-vendors-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading vendors…</p>
+  </div>
+</section>
+{% endblock %}

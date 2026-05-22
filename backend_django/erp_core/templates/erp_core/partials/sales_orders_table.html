@@ -1,0 +1,30 @@
+{% load slurp_web slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'so_number' 'SO #' %}
+        {% sortable_th 'customer' 'Customer' %}
+        {% sortable_th 'status' 'Status' %}
+        {% sortable_th 'order_date' 'Order date' %}
+        <th scope="col">Carrier</th>
+        <th scope="col">Tracking</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in page.object_list %}
+      <tr>
+        <td><a href="{% url 'web:sales-order-detail' order.pk %}">{{ order.so_number }}</a></td>
+        <td>{{ order|so_customer_name }}</td>
+        <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+        <td>{{ order.order_date|date:"Y-m-d" }}</td>
+        <td>{{ order.carrier|default:"—" }}</td>
+        <td>{{ order.tracking_number|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-row">No sales orders match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="orders-table-container" table_url_name="web:sales-orders-table" filters_form_id="orders-filters" %}
+</div>

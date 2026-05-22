@@ -1,0 +1,44 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'entry_number' 'Entry #' %}
+        {% sortable_th 'entry_date' 'Date' %}
+        {% sortable_th 'status' 'Status' %}
+        {% sortable_th 'description' 'Description' %}
+        <th scope="col">Reference</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td>{{ row.entry_number }}</td>
+        <td>{{ row.entry_date|date:"Y-m-d" }}</td>
+        <td><span class="status-badge status-{{ row.status }}">{{ row.get_status_display }}</span></td>
+        <td>{{ row.description|truncatewords:12 }}</td>
+        <td>{{ row.reference_number|default:"—" }}</td>
+        <td class="table-actions-cell">
+          {% if row.status == 'draft' %}
+          <form method="post" action="{% url 'web:journal-entry-post' row.pk %}" class="inline-action-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Post to GL</button>
+          </form>
+          <form method="post" action="{% url 'web:journal-entry-delete' row.pk %}" class="inline-action-form row-delete-form"
+            onsubmit="return confirm('Delete draft entry {{ row.entry_number }}?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+          </form>
+          {% else %}
+          <a href="{% url 'web:finance-general-ledger' %}?q={{ row.entry_number|urlencode }}" class="btn btn-secondary btn-sm">View in GL</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-row">No journal entries. <a href="{% url 'web:journal-entry-create' %}">Create one</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="je-table-container" table_url_name="web:finance-journal-entries-table" filters_form_id="je-filters" %}
+</div>

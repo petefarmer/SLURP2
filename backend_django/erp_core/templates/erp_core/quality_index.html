@@ -1,0 +1,12 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Quality — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Quality</h2>
+  <p class="lead">Vendor approval, COA, and product quality.</p>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:quality-vendors' %}">Vendors</a> — approval status and contacts</li>
+    <li><a href="{% url 'web:vendor-create' %}">Create vendor</a></li>
+  </ul>
+</section>
+{% endblock %}

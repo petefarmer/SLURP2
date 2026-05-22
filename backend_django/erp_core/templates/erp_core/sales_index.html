@@ -1,0 +1,14 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Sales — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Sales</h2>
+  <p class="lead">CRM, sales orders, and customer operations.</p>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:sales-order-create' %}"><strong>Create sales order</strong></a></li>
+    <li><a href="{% url 'web:sales-orders' %}">Sales orders</a> — list and order detail</li>
+    <li><a href="{% url 'web:sales-customers' %}">Customers</a> — CRM customer list</li>
+    <li><a href="{% url 'web:customer-create' %}">Create customer</a></li>
+  </ul>
+</section>
+{% endblock %}

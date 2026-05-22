@@ -1,0 +1,82 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_web slurp_table %}
+{% block title %}Invoices — SLURP{% endblock %}
+{% block content %}
+<section class="page-section finance-invoices-page">
+  <div class="page-heading-row">
+    <div>
+      <h2>Invoices</h2>
+      <p class="lead">Customer invoices — filter, update status, open PDF, view aging.</p>
+    </div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'finance-invoices' %}
+      {% if draft_count %}
+      <span class="badge badge-draft">{{ draft_count }} draft{{ draft_count|pluralize }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <form id="invoices-filters" class="htmx-toolbar invoices-toolbar">
+    <label for="invoices-search">Search</label>
+    <input
+      type="search"
+      id="invoices-search"
+      name="q"
+      class="search-input"
+      placeholder="Invoice #, customer, SO…"
+      value="{{ search_query }}"
+      hx-get="{% url 'web:finance-invoices-table' %}"
+      hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#invoices-table-container"
+      hx-swap="innerHTML"
+      hx-include="#invoices-filters"
+      hx-indicator="#invoices-table-spinner"
+      autocomplete="off"
+    >
+    <label for="invoices-status-filter">Status</label>
+    <select
+      id="invoices-status-filter"
+      name="status"
+      hx-get="{% url 'web:finance-invoices-table' %}"
+      hx-trigger="change"
+      hx-target="#invoices-table-container"
+      hx-swap="innerHTML"
+      hx-include="#invoices-filters"
+      hx-indicator="#invoices-table-spinner"
+    >
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ value|invoice_status_label }}</option>
+      {% endfor %}
+    </select>
+    <input type="hidden" name="sort" id="invoices-sort" value="{{ sort_key }}">
+    <input type="hidden" name="dir" id="invoices-dir" value="{{ sort_dir }}">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      id="toggle-aging"
+      hx-get="{% url 'web:finance-invoices-aging' %}"
+      hx-target="#invoices-aging-panel"
+      hx-swap="innerHTML"
+      hx-indicator="#aging-spinner"
+    >Aging report</button>
+    <span id="invoices-table-spinner" class="htmx-indicator">Loading…</span>
+    <span id="aging-spinner" class="htmx-indicator">Loading aging…</span>
+  </form>
+
+  <div id="invoices-aging-panel" class="aging-panel">
+    {% if show_aging %}
+    {% include "erp_core/partials/invoices_aging.html" %}
+    {% endif %}
+  </div>
+
+  <div
+    id="invoices-table-container"
+    hx-get="{% url 'web:finance-invoices-table' %}?sort={{ sort_key }}&dir={{ sort_dir }}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+    hx-trigger="load"
+    hx-swap="innerHTML"
+  >
+    <p class="muted">Loading invoices…</p>
+  </div>
+</section>
+{% endblock %}

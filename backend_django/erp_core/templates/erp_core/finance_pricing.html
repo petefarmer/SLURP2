@@ -1,0 +1,22 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Pricing management — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Pricing management</h2>
+    {% table_toolbar 'finance-pricing' %}
+  </div>
+  <p class="lead">Customer-specific item pricing.</p>
+  <form id="pricing-filters" class="htmx-toolbar">
+    <label for="pricing-search">Search</label>
+    <input type="search" id="pricing-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-pricing-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#pricing-table-container" hx-swap="innerHTML" hx-include="#pricing-filters" hx-indicator="#pricing-spinner" autocomplete="off">
+    <span id="pricing-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="pricing-table-container" hx-get="{% url 'web:finance-pricing-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

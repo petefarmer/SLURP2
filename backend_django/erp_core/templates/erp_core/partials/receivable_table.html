@@ -1,0 +1,30 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'customer' 'Customer' %}
+        {% sortable_th 'invoice' 'Invoice' %}
+        <th scope="col">SO</th>
+        {% sortable_th 'due_date' 'Due' %}
+        {% sortable_th 'balance' 'Balance' %}
+        {% sortable_th 'status' 'Status' %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td>{{ row.customer_name }}</td>
+        <td>{% if row.invoice_id %}<a href="{% url 'web:invoice-detail' row.invoice_id %}">{{ row.invoice.invoice_number }}</a>{% else %}—{% endif %}</td>
+        <td>{% if row.sales_order %}{{ row.sales_order.so_number }}{% else %}—{% endif %}</td>
+        <td>{{ row.due_date|date:"Y-m-d" }}</td>
+        <td class="num-col">${{ row.balance|floatformat:2 }}</td>
+        <td><span class="status-badge status-{{ row.status }}">{{ row.get_status_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty-row">No AR entries match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="ar-table-container" table_url_name="web:finance-receivable-table" filters_form_id="ar-filters" %}
+</div>

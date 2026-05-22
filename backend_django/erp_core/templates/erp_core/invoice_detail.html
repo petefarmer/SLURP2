@@ -1,0 +1,81 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_web %}
+{% block title %}{{ invoice.invoice_number }} — SLURP{% endblock %}
+{% block content %}
+<section class="page-section invoice-detail-page">
+  <p class="breadcrumb">
+    <a href="{% url 'web:finance' %}">Finance</a> /
+    <a href="{% url 'web:finance-invoices' %}">Invoices</a> /
+    {{ invoice.invoice_number }}
+  </p>
+
+  <div class="page-heading-row">
+    <div>
+      <h2>Invoice {{ invoice.invoice_number }}</h2>
+      <p class="lead">{{ customer_display }}</p>
+    </div>
+    <div class="detail-actions">
+      <span class="status-badge status-{{ invoice.status }}">{{ status_display }}</span>
+      <a href="{{ pdf_url }}" class="btn btn-primary" target="_blank" rel="noopener">Download PDF</a>
+    </div>
+  </div>
+
+  <dl class="detail-grid">
+    <div><dt>Issued</dt><dd>{{ invoice.invoice_date|date:"Y-m-d" }}</dd></div>
+    <div><dt>Due</dt><dd>{{ invoice.due_date|date:"Y-m-d" }}</dd></div>
+    <div><dt>Payment terms</dt><dd>{{ payment_terms_display }}</dd></div>
+    <div><dt>Tracking</dt><dd>{{ tracking_display }}</dd></div>
+    {% if invoice.sales_order %}
+    <div><dt>Sales order</dt><dd>{{ invoice.sales_order.so_number }}</dd></div>
+    {% endif %}
+  </dl>
+
+  <h3>Line items</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num-col">Qty</th>
+        <th class="num-col">Unit price</th>
+        <th class="num-col">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in invoice.items.all %}
+      <tr>
+        <td>{{ line.description }}</td>
+        <td class="num-col">{{ line.quantity }}</td>
+        <td class="num-col">${{ line.unit_price|floatformat:2 }}</td>
+        <td class="num-col">${{ line.total|floatformat:2 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty-row">No line items.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals-table">
+    <tr><th>Subtotal</th><td>${{ invoice.subtotal|floatformat:2 }}</td></tr>
+    <tr><th>Freight</th><td>${{ invoice.freight|floatformat:2 }}</td></tr>
+    <tr><th>Tax</th><td>${{ invoice.tax|floatformat:2 }}</td></tr>
+    <tr><th>Discount</th><td>${{ invoice.discount|floatformat:2 }}</td></tr>
+    <tr class="grand-total-row"><th>Grand total</th><td>${{ invoice.grand_total|floatformat:2 }}</td></tr>
+  </table>
+
+  {% if invoice.notes %}
+  <h3>Notes</h3>
+  <p class="invoice-notes">{{ invoice.notes }}</p>
+  {% endif %}
+
+  <form method="post" action="{% url 'web:invoice-status' invoice.pk %}" class="detail-status-form">
+    {% csrf_token %}
+    <label for="detail-status">Update status</label>
+    <select name="new_status" id="detail-status">
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if invoice.status == value %} selected{% endif %}>{{ value|invoice_status_label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Save status</button>
+  </form>
+</section>
+{% endblock %}

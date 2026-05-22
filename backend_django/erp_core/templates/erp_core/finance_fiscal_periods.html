@@ -1,0 +1,21 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Fiscal periods — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>Fiscal periods</h2>
+    {% table_toolbar 'finance-fiscal-periods' %}
+  </div>
+  <form id="fp-filters" class="htmx-toolbar">
+    <label for="fp-search">Search</label>
+    <input type="search" id="fp-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-fiscal-periods-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#fp-table-container" hx-swap="innerHTML" hx-include="#fp-filters" hx-indicator="#fp-spinner" autocomplete="off">
+    <span id="fp-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="fp-table-container" hx-get="{% url 'web:finance-fiscal-periods-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

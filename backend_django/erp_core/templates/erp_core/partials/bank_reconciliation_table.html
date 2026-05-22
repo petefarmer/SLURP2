@@ -1,0 +1,30 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'account' 'Account' %}
+        {% sortable_th 'statement_date' 'Statement date' %}
+        {% sortable_th 'balance' 'Statement balance' %}
+        <th scope="col">Reconciled</th>
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td>{{ row.account.account_number }} — {{ row.account.name }}</td>
+        <td>{{ row.statement_date|date:"Y-m-d" }}</td>
+        <td class="num-col">${{ row.statement_balance|floatformat:2 }}</td>
+        <td>{% if row.reconciled_at %}{{ row.reconciled_at|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name row.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="{% if allow_delete %}5{% else %}4{% endif %}" class="empty-row">No reconciliations.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="br-table-container" table_url_name="web:finance-bank-reconciliation-table" filters_form_id="br-filters" %}
+</div>

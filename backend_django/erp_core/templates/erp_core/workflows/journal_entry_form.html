@@ -1,0 +1,74 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Journal entry — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-form">
+  <h2>New journal entry</h2>
+  <p class="lead muted">Balanced debits and credits. Post after save to write lines to the general ledger.</p>
+  <form method="post" class="stacked-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <label for="entry_date">Entry date *</label>
+      <input id="entry_date" name="entry_date" type="date" required>
+    </div>
+    <div class="form-row">
+      <label for="description">Description</label>
+      <input id="description" name="description" type="text" placeholder="Memo for this entry">
+    </div>
+    <div class="form-row">
+      <label for="reference_number">Reference #</label>
+      <input id="reference_number" name="reference_number" type="text" placeholder="Optional external reference">
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" name="post_entry" value="1" checked> Post to general ledger after save
+      </label>
+    </div>
+
+    <h3 class="form-section-title">Lines</h3>
+    <p class="muted form-hint">Enter at least two lines; total debits must equal total credits.</p>
+    <div class="je-lines-table-wrap">
+      <table class="data-table je-lines-editor">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Debit / credit</th>
+            <th class="num-col">Amount</th>
+            <th>Line memo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in line_range %}
+          <tr>
+            <td>
+              <select name="line_{{ i }}_account" aria-label="Account line {{ i|add:1 }}">
+                <option value="">—</option>
+                {% for a in accounts %}
+                <option value="{{ a.id }}">{{ a.account_number }} — {{ a.name }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <select name="line_{{ i }}_dc" aria-label="Debit or credit line {{ i|add:1 }}">
+                <option value="debit">Debit</option>
+                <option value="credit">Credit</option>
+              </select>
+            </td>
+            <td class="num-col">
+              <input type="number" name="line_{{ i }}_amount" step="0.01" min="0" placeholder="0.00">
+            </td>
+            <td>
+              <input type="text" name="line_{{ i }}_desc" placeholder="Optional">
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save entry</button>
+      <a href="{{ cancel_href }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

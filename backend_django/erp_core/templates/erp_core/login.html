@@ -1,0 +1,20 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Log in — SLURP{% endblock %}
+{% block content %}
+<div class="login-panel">
+  <h2>Log in</h2>
+  <form method="post" action="{% url 'web:login' %}" class="login-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <label for="id_username">Username</label>
+    {{ form.username }}
+    <label for="id_password">Password</label>
+    {{ form.password }}
+    <button type="submit" class="btn btn-primary">Log in</button>
+    <input type="hidden" name="next" value="{{ next }}">
+  </form>
+  <p class="login-hint"><a href="{% url 'web:password-reset' %}">Forgot password?</a></p>
+</div>
+{% endblock %}

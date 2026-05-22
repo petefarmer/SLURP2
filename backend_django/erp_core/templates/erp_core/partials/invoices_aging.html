@@ -1,0 +1,28 @@
+{% load slurp_web %}
+<section class="aging-report" aria-label="Accounts receivable aging">
+  <h3>A/R aging</h3>
+  <div class="aging-grid">
+    {% for key, bucket in aging.buckets.items %}
+    <div class="aging-card">
+      <h4>{{ bucket.title }}</h4>
+      <p class="aging-total">${{ bucket.total|floatformat:2 }}</p>
+      <p class="aging-count muted">{{ bucket.invoices|length }} invoice{{ bucket.invoices|length|pluralize }}</p>
+      {% if bucket.invoices %}
+      <ul class="aging-invoice-list">
+        {% for inv in bucket.invoices|slice:":8" %}
+        <li>
+          <a href="{% url 'web:invoice-detail' inv.pk %}">{{ inv.invoice_number }}</a>
+          — {{ inv|invoice_customer_name }}
+          (${{ inv.grand_total|floatformat:2 }})
+        </li>
+        {% endfor %}
+        {% if bucket.invoices|length > 8 %}
+        <li class="muted">+ {{ bucket.invoices|length|add:"-8" }} more</li>
+        {% endif %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="aging-grand"><strong>Open A/R total:</strong> ${{ aging.grand_total|floatformat:2 }}</p>
+</section>

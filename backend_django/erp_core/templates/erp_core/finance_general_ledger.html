@@ -1,0 +1,25 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}General ledger — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>General ledger</h2>
+    <div class="page-heading-actions">
+      {% table_toolbar 'finance-general-ledger' %}
+      <a href="{% url 'web:finance-journal-entries' %}" class="btn btn-secondary">Journal entries</a>
+    </div>
+  </div>
+  <p class="lead muted">Posted journal lines. Create a <a href="{% url 'web:journal-entry-create' %}">journal entry</a> and post it to add GL rows.</p>
+  <form id="gl-filters" class="htmx-toolbar">
+    <label for="gl-search">Search</label>
+    <input type="search" id="gl-search" name="q" class="search-input" value="{{ search_query }}" placeholder="Account, description, ref…"
+      hx-get="{% url 'web:finance-general-ledger-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#gl-table-container" hx-swap="innerHTML" hx-include="#gl-filters" hx-indicator="#gl-spinner" autocomplete="off">
+    <span id="gl-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="gl-table-container" hx-get="{% url 'web:finance-general-ledger-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

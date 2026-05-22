@@ -1,0 +1,28 @@
+{% extends "erp_core/base.html" %}
+{% block content %}
+<section class="page-section workflow-page">
+  <p class="breadcrumb"><a href="{% url 'web:sales-orders' %}">Orders</a> / <a href="{% url 'web:sales-order-detail' order.pk %}">{{ order.so_number }}</a> / Allocate</p>
+  <h2>Allocate — {{ order.so_number }}</h2>
+  <p>{{ customer_display }}</p>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <div class="form-actions">
+      <button type="submit" name="use_fifo" value="1" class="btn btn-primary">Auto FIFO allocate</button>
+      <a href="{% url 'web:sales-order-detail' order.pk %}" class="btn btn-secondary">Cancel</a>
+    </div>
+    <label><input type="checkbox" name="allow_prerepack"> Allow pre-repack / raw lots (distributed FG)</label>
+    {% for line, lots in line_lots %}
+    <fieldset>
+      <legend>{{ line.item.sku }} — order {{ line.quantity_ordered }}, allocated {{ line.quantity_allocated }}</legend>
+      {% for lot in lots %}
+      <label class="alloc-lot-row">
+        {{ lot.lot_number }} (avail {{ lot.quantity_remaining }})
+        <input type="number" step="any" name="line_{{ line.id }}_lot_{{ lot.id }}" placeholder="Qty" class="input-compact">
+      </label>
+      {% empty %}<p class="muted">No lots available for this line.</p>{% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button type="submit" class="btn btn-secondary">Save manual allocations</button>
+  </form>
+</section>
+{% endblock %}

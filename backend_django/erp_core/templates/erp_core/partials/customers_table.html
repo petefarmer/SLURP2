@@ -1,0 +1,32 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'customer_id' 'ID' %}
+        {% sortable_th 'name' 'Name' %}
+        {% sortable_th 'contact' 'Contact' %}
+        <th scope="col">Terms</th>
+        {% sortable_th 'active' 'Active' %}
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for customer in page.object_list %}
+      <tr>
+        <td><a href="{% url 'web:customer-detail' customer.pk %}">{{ customer.customer_id }}</a></td>
+        <td>{{ customer.name }}</td>
+        <td>{{ customer.contact_name|default:"—" }}</td>
+        <td>{{ customer.payment_terms|default:"—" }}</td>
+        <td>{% if customer.is_active %}Yes{% else %}No{% endif %}</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name customer.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="{% if allow_delete %}6{% else %}5{% endif %}" class="empty-row">No customers match your filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="customers-table-container" table_url_name="web:sales-customers-table" filters_form_id="customers-filters" active_only=active_only %}
+</div>

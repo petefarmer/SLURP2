@@ -1,0 +1,39 @@
+{% extends "erp_core/base.html" %}
+{% block title %}P&amp;L Actual — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>P&amp;L Actual</h2>
+  <form method="get" class="htmx-toolbar">
+    <label>From <input type="date" name="start_date" value="{{ start_date }}"></label>
+    <label>To <input type="date" name="end_date" value="{{ end_date }}"></label>
+    <label>Or fiscal period
+      <select name="fiscal_period_id" onchange="this.form.submit()">
+        <option value="">—</option>
+        {% for fp in fiscal_periods %}
+        <option value="{{ fp.id }}"{% if fiscal_period_id == fp.id %} selected{% endif %}>{{ fp.period_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-secondary">Apply</button>
+  </form>
+  <table class="data-table">
+    <thead><tr><th>Revenue accounts</th><th class="num-col">Amount</th></tr></thead>
+    <tbody>
+      {% for row in revenues %}
+      <tr><td>{{ row.account_number }} {{ row.account_name }}</td><td class="num-col">${{ row.amount|floatformat:2 }}</td></tr>
+      {% empty %}<tr><td colspan="2" class="empty-row">No revenue in range.</td></tr>{% endfor %}
+      <tr class="subtotal-row"><td><strong>Total revenue</strong></td><td class="num-col"><strong>${{ total_revenue|floatformat:2 }}</strong></td></tr>
+    </tbody>
+  </table>
+  <table class="data-table" style="margin-top:1rem;">
+    <thead><tr><th>Expense accounts</th><th class="num-col">Amount</th></tr></thead>
+    <tbody>
+      {% for row in expenses %}
+      <tr><td>{{ row.account_number }} {{ row.account_name }}</td><td class="num-col">${{ row.amount|floatformat:2 }}</td></tr>
+      {% empty %}<tr><td colspan="2" class="empty-row">No expenses in range.</td></tr>{% endfor %}
+      <tr class="subtotal-row"><td><strong>Total expenses</strong></td><td class="num-col"><strong>${{ total_expenses|floatformat:2 }}</strong></td></tr>
+      <tr class="subtotal-row"><td><strong>Net income</strong></td><td class="num-col"><strong>${{ net_income|floatformat:2 }}</strong></td></tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'entry_date' 'Date' %}
+        {% sortable_th 'je' 'Journal #' %}
+        {% sortable_th 'account' 'Account' %}
+        {% sortable_th 'dc' 'DC' %}
+        {% sortable_th 'debit' 'Amount' %}
+        {% sortable_th 'description' 'Description' %}
+        {% sortable_th 'reference' 'Reference' %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td>{{ row.entry_date|date:"Y-m-d" }}</td>
+        <td>
+          {% if row.journal_entry_id %}
+          <a href="{% url 'web:finance-journal-entries' %}?q={{ row.journal_entry.entry_number|urlencode }}">{{ row.journal_entry.entry_number }}</a>
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ row.account.account_number }} {{ row.account.name }}</td>
+        <td>{{ row.debit_credit }}</td>
+        <td class="num-col">${{ row.amount|floatformat:2 }}</td>
+        <td>{{ row.description|default:"—" }}</td>
+        <td>{{ row.reference_number|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty-row">No ledger entries. <a href="{% url 'web:journal-entry-create' %}">Create a journal entry</a> and post it.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="gl-table-container" table_url_name="web:finance-general-ledger-table" filters_form_id="gl-filters" %}
+</div>

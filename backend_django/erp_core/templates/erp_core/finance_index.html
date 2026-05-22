@@ -1,0 +1,15 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Finance — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Finance</h2>
+  <p class="lead">Accounts receivable, invoices, and reporting.</p>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:finance-invoices' %}">Invoices</a> — list, aging, status, PDF</li>
+    <li><a href="{% url 'web:finance-receivable' %}">Accounts receivable</a> — customer balances</li>
+    <li><a href="{% url 'web:finance-payable' %}">Accounts payable</a> — vendor balances</li>
+    <li><a href="{% url 'web:record-payment' %}">Record payment</a></li>
+    <li><a href="{% url 'web:journal-entry-create' %}">Journal entry</a></li>
+  </ul>
+</section>
+{% endblock %}

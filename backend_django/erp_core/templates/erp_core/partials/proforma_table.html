@@ -1,0 +1,35 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <p class="muted">Page projected total: <strong>${{ page_total_projected|floatformat:2 }}</strong></p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'period' 'Period' %}
+        {% sortable_th 'customer' 'Customer' %}
+        {% sortable_th 'sku' 'SKU' %}
+        {% sortable_th 'qty' 'Qty' %}
+        <th scope="col" class="num-col">Price</th>
+        <th scope="col" class="num-col">Projected $</th>
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in forecast_rows %}
+      <tr>
+        <td>{{ row.forecast.forecast_period }}</td>
+        <td>{{ row.forecast.customer.name }}</td>
+        <td>{{ row.forecast.item.sku }}</td>
+        <td class="num-col">{{ row.forecast.forecast_quantity }}</td>
+        <td class="num-col">{% if row.unit_price %}${{ row.unit_price|floatformat:4 }}{% else %}—{% endif %}</td>
+        <td class="num-col">${{ row.extended|floatformat:2 }}</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name row.forecast.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="{% if allow_delete %}7{% else %}6{% endif %}" class="empty-row">No forecasts.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="pf-table-container" table_url_name="web:finance-proforma-table" filters_form_id="pf-filters" %}
+</div>

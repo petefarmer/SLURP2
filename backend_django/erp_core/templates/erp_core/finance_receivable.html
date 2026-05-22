@@ -1,0 +1,32 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Accounts receivable — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <div><h2>Accounts receivable</h2><p class="lead">Customer balances and open AR.</p></div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'finance-receivable' %}
+      <span class="badge badge-draft">Open balance: ${{ open_balance|floatformat:2 }}</span>
+    </div>
+  </div>
+  <form id="ar-filters" class="htmx-toolbar">
+    <label for="ar-search">Search</label>
+    <input type="search" id="ar-search" name="q" class="search-input" placeholder="Customer, invoice #, SO…" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-receivable-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#ar-table-container" hx-swap="innerHTML" hx-include="#ar-filters" hx-indicator="#ar-spinner" autocomplete="off">
+    <label for="ar-status">Status</label>
+    <select id="ar-status" name="status" hx-get="{% url 'web:finance-receivable-table' %}" hx-trigger="change"
+      hx-target="#ar-table-container" hx-swap="innerHTML" hx-include="#ar-filters" hx-indicator="#ar-spinner">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <span id="ar-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="ar-table-container" hx-get="{% url 'web:finance-receivable-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading AR…</p>
+  </div>
+</section>
+{% endblock %}

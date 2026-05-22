@@ -1,0 +1,38 @@
+{% if show_sidebar %}
+<aside class="app-sidebar" aria-label="Section navigation">
+  <nav class="sidebar-nav">
+    {% if sidebar_groups %}
+      {% for group in sidebar_groups %}
+      <p class="sidebar-group-label">{{ group.label }}</p>
+      <ul class="sidebar-list{% if group.label == 'Overview' %}{% else %}{% endif %}">
+        {% for item in group.items %}
+        <li>
+          <a href="{{ item.url }}" class="sidebar-link{% if item.is_action %} sidebar-link-action{% endif %}{% if item.active %} active{% endif %}">{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endfor %}
+    {% else %}
+      {% if sidebar_lists %}
+      <ul class="sidebar-list">
+        {% for item in sidebar_lists %}
+        <li>
+          <a href="{{ item.url }}" class="sidebar-link{% if item.active %} active{% endif %}">{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if sidebar_actions %}
+      <p class="sidebar-group-label">Actions</p>
+      <ul class="sidebar-list sidebar-list-actions">
+        {% for item in sidebar_actions %}
+        <li>
+          <a href="{{ item.url }}" class="sidebar-link sidebar-link-action{% if item.active %} active{% endif %}">{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    {% endif %}
+  </nav>
+</aside>
+{% endif %}

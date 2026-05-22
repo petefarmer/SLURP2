@@ -1,0 +1,32 @@
+{% load slurp_table %}
+<div class="invoices-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        {% sortable_th 'period' 'Period' %}
+        {% sortable_th 'start' 'Start' %}
+        {% sortable_th 'end' 'End' %}
+        {% sortable_th 'closed' 'Status' %}
+        <th scope="col">Closed date</th>
+        {% if allow_delete %}<th scope="col">Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in page.object_list %}
+      <tr>
+        <td>{{ row.period_name }}</td>
+        <td>{{ row.start_date|date:"Y-m-d" }}</td>
+        <td>{{ row.end_date|date:"Y-m-d" }}</td>
+        <td>{% if row.is_closed %}Closed{% else %}Open{% endif %}</td>
+        <td>{% if row.closed_date %}{{ row.closed_date|date:"Y-m-d" }}{% else %}—{% endif %}</td>
+        {% if allow_delete %}
+        <td>{% row_delete delete_url_name row.pk %}</td>
+        {% endif %}
+      </tr>
+      {% empty %}
+      <tr><td colspan="{% if allow_delete %}6{% else %}5{% endif %}" class="empty-row">No fiscal periods.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "erp_core/partials/table_pager.html" with container_id="fp-table-container" table_url_name="web:finance-fiscal-periods-table" filters_form_id="fp-filters" %}
+</div>

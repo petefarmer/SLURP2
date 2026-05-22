@@ -1,0 +1,19 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Inventory — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>Inventory</h2>
+  <p class="lead">Items master data, warehouse lots, and receiving.</p>
+  <ul class="dashboard-links">
+    <li><a href="{% url 'web:check-in' %}"><strong>Check in</strong></a> — receive material against POs</li>
+    <li><a href="{% url 'web:reverse-check-in' %}">Reverse check-in</a> — undo lot or PO receipt</li>
+    <li><a href="{% url 'web:indirect-checkout' %}">Indirect checkout</a> — consume indirect material lots</li>
+    <li><a href="{% url 'web:inventory-lots' %}">Lots</a> — on-hand quantities, hold/release, PO, status</li>
+    <li><a href="{% url 'web:inventory-items' %}">Items</a> — SKU search and pagination</li>
+    <li><a href="{% url 'web:item-create' %}">Create item</a></li>
+    <li><a href="{% url 'web:inventory-table' %}?table=raw_material">Raw material table</a> / <a href="{% url 'web:inventory-table' %}?table=finished_good">FG table</a></li>
+    <li><a href="{% url 'web:purchase-orders' %}">Purchase orders</a> — create and issue POs</li>
+    <li><a href="{% url 'web:activity-logs' %}">Activity logs</a></li>
+  </ul>
+</section>
+{% endblock %}

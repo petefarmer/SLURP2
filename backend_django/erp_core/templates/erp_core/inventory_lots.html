@@ -1,0 +1,41 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}Lots — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <div>
+      <h2>Lots</h2>
+      <p class="lead">Warehouse lots — on-hand and recently depleted (24h).</p>
+    </div>
+    <div class="page-heading-actions">
+      {% table_toolbar 'inventory-lots' %}
+      {% if on_hand_count %}<span class="badge badge-draft">{{ on_hand_count }} on hand</span>{% endif %}
+    </div>
+  </div>
+  <form id="lots-filters" class="htmx-toolbar">
+    <label for="lots-search">Search</label>
+    <input type="search" id="lots-search" name="q" class="search-input" placeholder="Lot #, SKU, PO…" value="{{ search_query }}"
+      hx-get="{% url 'web:inventory-lots-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#lots-table-container" hx-swap="innerHTML" hx-include="#lots-filters" hx-indicator="#lots-spinner" autocomplete="off">
+    <label for="lots-status">Status</label>
+    <select id="lots-status" name="status" hx-get="{% url 'web:inventory-lots-table' %}" hx-trigger="change"
+      hx-target="#lots-table-container" hx-swap="innerHTML" hx-include="#lots-filters" hx-indicator="#lots-spinner">
+      <option value="">All</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label><input type="checkbox" name="on_hand" value="1"{% if on_hand_only %} checked{% endif %}
+      hx-get="{% url 'web:inventory-lots-table' %}" hx-trigger="change"
+      hx-target="#lots-table-container" hx-swap="innerHTML" hx-include="#lots-filters" hx-indicator="#lots-spinner"> On hand only</label>
+    <label><input type="checkbox" name="depleted" value="1"{% if show_all_depleted %} checked{% endif %}
+      hx-get="{% url 'web:inventory-lots-table' %}" hx-trigger="change"
+      hx-target="#lots-table-container" hx-swap="innerHTML" hx-include="#lots-filters" hx-indicator="#lots-spinner"> Include older depleted</label>
+    <span id="lots-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="lots-table-container" hx-get="{% url 'web:inventory-lots-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading lots…</p>
+  </div>
+</section>
+{% endblock %}

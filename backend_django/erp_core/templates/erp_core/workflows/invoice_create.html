@@ -1,0 +1,39 @@
+{% extends "erp_core/base.html" %}
+{% block title %}New invoice — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-form">
+  <h2>New invoice (draft)</h2>
+  <form method="post" class="stacked-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <label for="customer_id">Customer</label>
+      <select id="customer_id" name="customer_id">
+        <option value="">— Optional link —</option>
+        {% for c in customers %}
+        <option value="{{ c.pk }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="customer_vendor_name">Bill-to name (if not linked)</label>
+      <input id="customer_vendor_name" name="customer_vendor_name" type="text">
+    </div>
+    <div class="form-row">
+      <label for="invoice_date">Invoice date *</label>
+      <input id="invoice_date" name="invoice_date" type="date" required>
+    </div>
+    <div class="form-row">
+      <label for="due_date">Due date *</label>
+      <input id="due_date" name="due_date" type="date" required>
+    </div>
+    <div class="form-row">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3"></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create draft</button>
+      <a href="{% url 'web:finance-invoices' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

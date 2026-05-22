@@ -1,0 +1,21 @@
+{% extends "erp_core/base.html" %}
+{% block title %}KPIs — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h2>KPIs</h2>
+  {% if kpi_data.shipping %}
+  <div class="finance-kpi-grid">
+    <div class="finance-kpi-card">
+      <span class="kpi-label">On-time shipment</span>
+      <span class="kpi-value">{% if kpi_data.shipping.on_time_shipment_pct != None %}{{ kpi_data.shipping.on_time_shipment_pct }}%{% else %}—{% endif %}</span>
+    </div>
+    <div class="finance-kpi-card"><span class="kpi-label">Shipped orders</span><span class="kpi-value">{{ kpi_data.shipping.total_shipped }}</span></div>
+    <div class="finance-kpi-card"><span class="kpi-label">Late shipments</span><span class="kpi-value">{{ kpi_data.shipping.late_count }}</span></div>
+    <div class="finance-kpi-card"><span class="kpi-label">Avg days late</span><span class="kpi-value">{{ kpi_data.shipping.avg_days_late|default:"—" }}</span></div>
+  </div>
+  <p class="muted">Period {{ kpi_data.period.start_date }} — {{ kpi_data.period.end_date }}</p>
+  {% else %}
+  <p class="muted">No KPI data available for the selected period.</p>
+  {% endif %}
+</section>
+{% endblock %}

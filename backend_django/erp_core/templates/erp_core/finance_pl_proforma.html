@@ -1,0 +1,22 @@
+{% extends "erp_core/base.html" %}
+{% load slurp_table %}
+{% block title %}P&amp;L Pro-Forma — SLURP{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="page-heading-row">
+    <h2>P&amp;L Pro-Forma</h2>
+    {% table_toolbar 'finance-proforma' %}
+  </div>
+  <p class="lead">Projected revenue from customer forecasts × active customer pricing. Actual GL net income (last 30 days): <strong>${{ income_hint.net_income|floatformat:2 }}</strong>.</p>
+  <form id="pf-filters" class="htmx-toolbar">
+    <label for="pf-search">Search</label>
+    <input type="search" id="pf-search" name="q" class="search-input" value="{{ search_query }}"
+      hx-get="{% url 'web:finance-proforma-table' %}" hx-trigger="keyup changed delay:300ms, search"
+      hx-target="#pf-table-container" hx-swap="innerHTML" hx-include="#pf-filters" hx-indicator="#pf-spinner" autocomplete="off">
+    <span id="pf-spinner" class="htmx-indicator">Loading…</span>
+  </form>
+  <div id="pf-table-container" hx-get="{% url 'web:finance-proforma-table' %}" hx-trigger="load" hx-swap="innerHTML">
+    <p class="muted">Loading…</p>
+  </div>
+</section>
+{% endblock %}

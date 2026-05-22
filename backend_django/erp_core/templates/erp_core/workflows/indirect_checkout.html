@@ -1,0 +1,15 @@
+{% extends "erp_core/base.html" %}
+{% block title %}Indirect checkout — SLURP{% endblock %}
+{% block content %}
+<section class="page-section workflow-page">
+  <h2>Indirect material checkout</h2>
+  <form method="post" class="workflow-form">
+    {% csrf_token %}
+    <label>Lot <select name="lot_id" required>{% for lot in lots %}<option value="{{ lot.id }}">{{ lot.lot_number }} — {{ lot.item.sku }} ({{ lot.quantity_remaining }})</option>{% endfor %}</select></label>
+    <label>Quantity <input type="number" step="any" name="quantity" required></label>
+    <label>Reference <input type="text" name="reference_number"></label>
+    <label>Notes <textarea name="notes" rows="2"></textarea></label>
+    <button type="submit" class="btn btn-primary">Checkout</button>
+  </form>
+</section>
+{% endblock %}

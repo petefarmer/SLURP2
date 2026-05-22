@@ -1,0 +1,17 @@
+{% if paginator.num_pages > 1 %}
+<nav class="table-pager" aria-label="Pagination">
+  {% if page.has_previous %}
+  <button type="button" class="btn btn-secondary"
+    hx-get="{% url table_url_name %}?page={{ page.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}{% if bucket_filter %}&bucket={{ bucket_filter|urlencode }}{% endif %}{% if approval_filter %}&approval={{ approval_filter|urlencode }}{% endif %}{% if active_only %}&active=1{% endif %}{% if sort_key %}&sort={{ sort_key|urlencode }}&dir={{ sort_dir|urlencode }}{% endif %}"
+    hx-target="#{{ container_id }}" hx-swap="innerHTML" hx-include="#{{ filters_form_id }}">Previous</button>
+  {% endif %}
+  <span class="pager-status">Page {{ page.number }} of {{ paginator.num_pages }} ({{ paginator.count }} rows)</span>
+  {% if page.has_next %}
+  <button type="button" class="btn btn-secondary"
+    hx-get="{% url table_url_name %}?page={{ page.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if status_filter %}&status={{ status_filter|urlencode }}{% endif %}{% if bucket_filter %}&bucket={{ bucket_filter|urlencode }}{% endif %}{% if approval_filter %}&approval={{ approval_filter|urlencode }}{% endif %}{% if active_only %}&active=1{% endif %}{% if sort_key %}&sort={{ sort_key|urlencode }}&dir={{ sort_dir|urlencode }}{% endif %}"
+    hx-target="#{{ container_id }}" hx-swap="innerHTML" hx-include="#{{ filters_form_id }}">Next</button>
+  {% endif %}
+</nav>
+{% elif paginator.count %}
+<p class="pager-status muted">{{ paginator.count }} row{{ paginator.count|pluralize }}</p>
+{% endif %}
